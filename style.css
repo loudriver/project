@@ -94,7 +94,7 @@ nav a.active { border-bottom-color: #6ea8ff; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; }
 .section-head h2 { font-size: 30px; margin: 0; }
 .section-head a { color: #6ea8ff; text-decoration: none; }
-.list { margin: 12px 0 16px; max-height: 360px; overflow-y: auto; }
+.list { margin: 12px 0 16px; }
 .list-btn { margin-top: auto; }
 .row { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #222a3d; }
 .row:last-child { border-bottom: none; }

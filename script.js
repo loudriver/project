@@ -18,7 +18,9 @@ function rowHTML(p) {
 function render() {
   const list = document.getElementById("list");
   list.innerHTML = "";
-  people.forEach(p => {
+    // 5 случайных людей (при каждой загрузке страницы новые)
+  const shuffled = people.slice().sort(() => Math.random() - 0.5);
+  shuffled.slice(0, 5).forEach(p => {
     const row = document.createElement("div");
     row.className = "row";
     row.innerHTML = rowHTML(p);
