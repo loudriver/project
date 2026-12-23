@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Результаты опроса | Школа №1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .results { max-width: 760px; margin: 32px auto; padding: 0 16px 24px; position: relative; z-index: 1; }
+    .results h1 { font-size: 38px; margin: 0 0 8px; }
+    .results > p { color: #8d99b5; margin: 0 0 24px; }
+    .results .card { margin-bottom: 20px; }
+    .total { color: #8d99b5; font-size: 14px; margin: 16px 0 0; }
+    .line { display: flex; justify-content: space-between; margin: 16px 0 6px; }
+    .bar { height: 14px; background: #0f1420; border-radius: 999px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: var(--p); background: #3ddc84; border-radius: 999px; animation: grow 1s ease-out; }
+    .bar.mid i { background: #f5c542; }
+    .bar.bad i { background: #ff5c5c; }
+    @keyframes grow { from { width: 0; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo">Свои</div>
+      <div class="logo-sub">г. Пушкино, Московская область</div>
+    </div>
+    <nav>
+      <a href="index.html">Главная</a>
+      <a href="people.html">Наши</a>
+      <a href="about.html">О школе</a>
+      <a href="#">Чат</a>
+      <a href="news.html">Новости</a>
+    </nav>
+  </header>
+
+  <main class="results">
+    <h1>Результаты опросов</h1>
+    <p>Пока это пробные цифры, не настоящие голоса.</p>
+
+    <!-- меняй число голосов и проценты (в --p и рядом) -->
+    <section class="card">
+      <h3>Как вам новый школьный сайт?</h3>
+      <div class="line"><span>Отлично</span><b>68% (170)</b></div>
+      <div class="bar"><i style="--p:68%"></i></div>
+      <div class="line"><span>Нормально</span><b>24% (60)</b></div>
+      <div class="bar mid"><i style="--p:24%"></i></div>
+      <div class="line"><span>Плохо</span><b>8% (20)</b></div>
+      <div class="bar bad"><i style="--p:8%"></i></div>
+      <p class="total">Всего голосов: 250</p>
+    </section>
+
+    <section class="card">
+      <h3>Как вам наши новости?</h3>
+      <div class="line"><span>Отлично</span><b>55% (66)</b></div>
+      <div class="bar"><i style="--p:55%"></i></div>
+      <div class="line"><span>Нормально</span><b>35% (42)</b></div>
+      <div class="bar mid"><i style="--p:35%"></i></div>
+      <div class="line"><span>Плохо</span><b>10% (12)</b></div>
+      <div class="bar bad"><i style="--p:10%"></i></div>
+      <p class="total">Всего голосов: 120</p>
+    </section>
+
+    <a class="btn" href="index.html">← На главную</a>
+  </main>
+
+</body>
+</html>

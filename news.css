@@ -1,0 +1,33 @@
+/* ===== СТРАНИЦА «НОВОСТИ» (подключается после style.css) ===== */
+.news-hero { padding: 40px 32px; border-radius: 16px; margin-bottom: 18px;
+  background: linear-gradient(90deg, rgba(15,20,32,.9), rgba(15,20,32,.45)), url("school.png") center/cover; }
+.news-hero h1 { font-size: 48px; margin: 0 0 8px; }
+.news-hero p { font-size: 18px; margin: 0; }
+.cats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.cats button { background: #151b2b; color: #e8ecf5; border: 1px solid #2c3658; border-radius: 999px;
+  padding: 10px 18px; font-size: 14px; cursor: pointer; }
+.cats button.on, .cats button:hover { border-color: #6ea8ff; background: #1d2c5c; }
+.story { display: grid; grid-template-columns: 220px 1fr; gap: 18px; padding: 12px; margin-bottom: 12px;
+  background: #151b2b; border: 1px solid #222a3d; border-radius: 14px; color: inherit; text-decoration: none; }
+.story:hover { border-color: #3b5bdb; }
+.story-img { height: 150px; border-radius: 10px; overflow: hidden; background: #2a3a6b; }
+.story-img img, .latest-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.story h2 { font-size: 19px; margin: 8px 0 6px; }
+.story p { color: #b8c2dc; font-size: 14px; line-height: 1.45; margin: 0 0 10px; }
+.badge { font-size: 12px; color: #cfe0ff; background: rgba(110,168,255,.14); padding: 4px 10px; border-radius: 999px; }
+.story-foot { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: #8d99b5; }
+.more, .full a { color: #6ea8ff; text-decoration: none; }
+.latest { display: flex; gap: 12px; padding: 8px 0; color: inherit; text-decoration: none; }
+.latest-img { width: 56px; height: 56px; flex-shrink: 0; border-radius: 8px; overflow: hidden; background: #2a3a6b; }
+.latest b { display: block; font-size: 14px; }
+.latest span { font-size: 12px; color: #8d99b5; }
+.full h2 { font-size: 28px; margin: 16px 0 6px; }
+.full p { font-size: 17px; line-height: 1.6; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.gallery img { width: 100%; border-radius: 12px; }
+@media (max-width: 900px) {
+  .news-hero { padding: 28px 20px; }
+  .news-hero h1 { font-size: 34px; }
+  .story { grid-template-columns: 1fr; }
+  .story-img { height: 190px; }
+}

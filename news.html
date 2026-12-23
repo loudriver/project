@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Новости | Школа №1</title>
+
+  <!-- шрифт для надписи «Свои» -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&display=swap" rel="stylesheet">
+
+  <!-- все стили сайта -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="news.css">
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo">Свои</div>
+      <div class="logo-sub">г. Пушкино, Московская область</div>
+    </div>
+    <nav>
+      <a href="index.html">Главная</a>
+      <a href="people.html">Наши</a>
+      <a href="about.html">О школе</a>
+      <a href="#">Чат</a>
+      <a href="news.html" class="active">Новости</a>
+    </nav>
+    <div class="header-right">
+      <button class="search-btn" id="search-btn" aria-label="Поиск">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </button>
+      <button class="login">Войти</button>
+    </div>
+
+    <!-- панель поиска (открывается по клику на лупу) -->
+    <div class="search-panel" id="search-panel">
+      <input id="search-input" type="text" placeholder="Поиск по людям..." autocomplete="off">
+      <div class="search-results" id="search-results"></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="col-left">
+      <div class="card stats">
+        <!-- ученики -->
+        <div class="stat">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c0-4.5 4-7 9-7s9 2.5 9 7z"/></svg>
+          <div><b id="count-students">0</b><span>Учеников</span></div>
+        </div>
+        <!-- учителя -->
+        <div class="stat">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg>
+          <div><b id="count-teachers">0</b><span>Учителей</span></div>
+        </div>
+        <!-- повара (колпак повара) -->
+        <div class="stat">
+          <svg class="icon" viewBox="0 0 24 24">
+            <circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="12" cy="6.5" r="4.5"/>
+            <rect x="6" y="9" width="12" height="6"/><rect x="6" y="16.5" width="12" height="4" rx="1"/>
+          </svg>
+          <div><b id="count-cooks">0</b><span>Поваров</span></div>
+        </div>
+        <!-- охранники (полицейский жетон: щит со звездой) -->
+        <div class="stat">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/>
+            <polygon fill="#151b2b" points="12,7 13.06,10.04 16.28,10.11 13.71,12.06 14.65,15.14 12,13.3 9.35,15.14 10.29,12.06 7.72,10.11 10.94,10.04"/>
+          </svg>
+          <div><b id="count-guards">0</b><span>Охранников</span></div>
+        </div>
+      </div>
+
+      <div class="card poll">
+        <h3>Краткий опрос</h3>
+        <p class="q">Как вам наши новости?</p>
+        <label><input type="radio" name="poll"> Отлично</label>
+        <label><input type="radio" name="poll"> Нормально</label>
+        <label><input type="radio" name="poll"> Плохо</label>
+        <button class="btn primary" id="vote">Проголосовать</button>
+        <div id="poll-result"></div>
+        <a class="poll-link" href="results.html">Результаты →</a>
+      </div>
+
+      <div class="card links">
+        <h3>Полезные ссылки</h3>
+        <a href="#">
+          <span class="link-ico"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+          <span class="link-text">Электронный дневник</span><span>→</span>
+        </a>
+        <a href="#">
+          <span class="link-ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+          <span class="link-text">Расписание уроков</span><span>→</span>
+        </a>
+        <a href="#">
+          <span class="link-ico"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/></svg></span>
+          <span class="link-text">Библиотека</span><span>→</span>
+        </a>
+        <a href="#">
+          <span class="link-ico"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2.5 1.5-3.5 4.5-3.5 8H17"/></svg></span>
+          <span class="link-text">Расписание столовой</span><span>→</span>
+        </a>
+        <a href="#">
+          <span class="link-ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg></span>
+          <span class="link-text">Олимпиады</span><span>→</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="col-center">
+      <section class="news-hero">
+        <h1>Новости</h1>
+        <p>Будьте в курсе всех событий нашей школы</p>
+      </section>
+      <div class="cats" id="cats"></div>
+      <div id="all-news"></div>
+    </div>
+
+    <div class="col-right">
+      <div class="card">
+        <h3>Последние новости</h3>
+        <div id="latest"></div>
+      </div>
+    </div>
+  </div>
+
+    <script src="data.js"></script>
+  <script src="news.js"></script>
+  <script src="news_page.js"></script>
+  <script src="decor.js"></script>
+</body>
+</html>
