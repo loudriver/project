@@ -119,6 +119,8 @@
         const img = add(c, u.avatar ? "img" : "div", "", "width:96px;height:96px;border-radius:50%;object-fit:cover;background:#26335f;margin:0 auto;display:block");
         if (u.avatar) { img.src = u.avatar; img.alt = u.name; }
         add(c, "h3", u.name);
+        c.style.cursor = "pointer";
+        c.onclick = e => { if (!e.target.closest("select")) location.href = "profile.html?id=" + u.id; };
         if (u.role) add(c, "span", icons[u.role] + " " + u.role, "display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;color:#151b2b;background:" + colors[u.role]);
         [u.info, u.hobbies, u.about].forEach(t => { if (t) add(c, "p", t); });
         if (!boss || u.role === "Creator") return;

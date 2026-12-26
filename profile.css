@@ -15,3 +15,11 @@
 .meter i { display: block; height: 100%; border-radius: 9px; background: #6ea8ff; }
 .gallery3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .gallery3 img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.st { display: inline-flex; align-items: center; gap: 8px; }
+.st i { width: 10px; height: 10px; border-radius: 50%; }
+.pf-photo .st { position: absolute; left: 12px; bottom: 12px; font-size: 14px; font-weight: 400; background: #0f1420cc; padding: 6px 12px; border-radius: 999px; }
+.tag.role { background: #f5c542; border-color: #f5c542; color: #151b2b; font-weight: 700; }
+#editor:not(:empty) { margin: 24px 0; }
+#editor input:not([type=checkbox]), #editor textarea, #editor select { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 12px; border-radius: 10px; border: 1px solid #2c3658; background: #0f1420; color: #e8ecf5; font: 16px Arial, sans-serif; }
+#mine button { background: none; border: none; color: #ff8080; cursor: pointer; padding: 0; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; margin: 16px; } .col-center { order: -1; } }

@@ -1,75 +1,81 @@
-// ===== СВОИ ДАННЫЕ ДЛЯ КОНКРЕТНОГО ЧЕЛОВЕКА =====
-// Всё, что тут не указано, подставится само. Пример:
-const custom = {
-  "Никита Громов": { tags: ["Геймер", "Футбол", "IT"], about: "Люблю игры, футбол и технологии." }
-};
-
+// ===== ПРОФИЛЬ: мой (profile.html), чужой (?id=5) и из списка школы (?n=Имя) =====
+const API = "https://school-auth.loudriver623.workers.dev";
+const custom = { "Никита Громов": { hobbies: "Геймер, Футбол, IT", about: "Люблю игры, футбол и технологии." } };
 const $ = id => document.getElementById(id);
-const wanted = new URLSearchParams(location.search).get("n");
-const p = people.find(x => x.name === wanted);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const params = new URLSearchParams(location.search);
+let token = "";
+try { token = localStorage.getItem("token") || ""; } catch {}
 
-// число из имени: у каждого человека свои, но постоянные данные
-const seed = [...(p ? p.name : "")].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 100003, 7);
-const pick = (list, k = 0) => list[(seed + k) % list.length];
-
-function email(name) {
-  const abc = "абвгдежзийклмнопрстуфхцчшщъыьэюя";
-  const lat = "a b v g d e zh z i y k l m n o p r s t u f h ts ch sh sch _ y _ e yu ya".split(" ");
-  return name.toLowerCase().replace(/ё/g, "е").split(" ").slice(0, 2)
-    .map(w => [...w].map(c => (lat[abc.indexOf(c)] || "").replace("_", "")).join("")).join(".") + "@school.example";
+async function api(path, body) {
+  const r = await fetch(API + path, {
+    method: body ? "POST" : "GET",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error);
+  return d;
 }
 
-const line = (k, v) => `<div class="pf-line"><span>${k}</span><span>${v}</span></div>`;
-const meter = (k, v) => `<div>${k} <span class="muted">${v}%</span></div><div class="meter"><i style="width:${v}%"></i></div>`;
+const line = (k, v) => `<div class="pf-line"><span>${k}</span><span>${esc(v || "не указано")}</span></div>`;
+const rows = text => String(text || "").split("\n").filter(s => s.trim());
 
-function show() {
-  if (!p) {
-    $("profile").innerHTML = '<div class="card">Такого человека нет. <a class="btn" href="people.html">Открыть список</a></div>';
-    return;
-  }
-  const student = p.group === "ученик";
-  const grade = parseInt(p.info) || 9;
-  const own = custom[p.name] || {};
-  const tags = own.tags || (student
-    ? [pick(["Футбол", "Рисование", "Музыка", "Шахматы"]), pick(["IT", "Танцы", "Книги", "Плавание"], 3)]
-    : [p.group === "учитель" ? "Педагог" : "Команда школы"]);
-  const about = own.about || (student
-    ? pick(["Люблю учиться и участвовать в школьной жизни.", "Увлекаюсь спортом и новыми технологиями.", "Мне нравятся проекты и командная работа."])
-    : "Работаю в нашей школе. " + p.info + ".");
-  const birth = String(1 + seed % 28).padStart(2, "0") + "." + String(1 + seed % 12).padStart(2, "0") + "."
-    + (student ? 2019 - grade : 1965 + seed % 30);
+function status(u) {
+  if (u.data.status) return u.data.status;
+  return Date.now() - u.last_seen < 5 * 60000 ? "В сети" : "Не в сети";
+}
+function seen(t) {
+  if (!t) return "давно не заходил(а)";
+  const m = Math.floor((Date.now() - t) / 60000);
+  if (m < 5) return "сейчас на сайте";
+  if (m < 60) return m + " мин. назад";
+  if (m < 1440) return Math.floor(m / 60) + " ч. назад";
+  return new Date(t).toLocaleDateString("ru-RU");
+}
 
-  const tabs = student ? {
-    "Информация": line("Класс", p.info) + line("Средний балл", (3.8 + seed % 12 / 10).toFixed(1)) + line("Статус", p.status),
-    "Успеваемость": ["Математика", "Русский язык", "Английский"].map((s, i) => line(s, pick([5, 4, 5, 4, 3], i))).join(""),
-    "Кружки и мечты": line("Кружок", pick(["Робототехника", "Театральная студия", "Волейбол", "Медиацентр"]))
-      + line("Любимая книга", pick(["«Два капитана»", "«Маленький принц»", "«Таинственный остров»"], 1))
-      + line("Кем хочет стать", pick(["Программист", "Врач", "Инженер", "Дизайнер", "Журналист"], 2))
-  } : {
-    "Информация": line("Должность", p.info) + line("Стаж, лет", 3 + seed % 22) + line("Статус", p.status),
-    "Кабинет и приём": line("Кабинет", 101 + seed % 40) + line("Часы приёма", "Пн–Пт, 14:00–16:00")
+function render(u, mine) {
+  const d = u.data, st = status(u);
+  const dot = { "В сети": "#3ddc84", "Болеет": "#ff6b6b", "Отпуск": "#f5c542", "Удалённо": "#6ea8ff", "На месте": "#3ddc84" }[st] || "#8d99b5";
+  const badge = `<span class="st"><i style="background:${dot}"></i>${esc(st)}</span>`;
+  document.title = u.name + " | Свои";
+  const tabs = {
+    "Информация": line("Класс", u.info) + line("Классный руководитель", d.teacher) + line("Средний балл", d.average)
+      + `<div class="pf-line"><span>Статус</span>${badge}</div>` + (u.last_seen != null ? line("Активность на сайте", seen(u.last_seen)) : ""),
+    "Успеваемость": rows(d.grades).map(r => `<div class="pf-line">${esc(r)}</div>`).join("") || "<p class='muted'>Пока не заполнено</p>",
+    "Достижения": rows(d.achievements).map(r => `<p>🏆 ${esc(r)}</p>`).join("") || "<p class='muted'>Пока нет</p>"
   };
+  const subjects = [d.subject1, d.subject2, d.subject3].filter(Boolean);
+  const hidden = u.hidden && !mine;
 
-  document.title = p.name + " | Школа №1";
   $("profile").innerHTML = `
     <section class="card">
       <div class="pf-top">
-        <div class="pf-photo">${p.name.split(" ").slice(0, 2).map(w => w[0]).join("")}
-          ${p.photo ? `<img src="${p.photo}" alt="${p.name}" onerror="this.remove()">` : ""}</div>
+        <div class="pf-photo">${esc(u.name.split(" ").map(w => w[0]).join("").slice(0, 2))}
+          ${u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : ""}${badge}</div>
         <div class="pf-main">
-          <h1>${p.name}</h1>
-          <div class="muted">${p.info}</div>
-          <div>${tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
-          ${line("Дата рождения", own.birth || birth)}
-          ${line("Email", email(p.name))}
-          <p><button class="btn" id="msg">Написать сообщение</button></p>
+          <h1>${esc(u.name)}</h1>
+          <div class="muted">${esc(u.info)}</div>
+          ${u.role ? `<span class="tag role">${esc(u.role)}</span>` : ""}
+          ${(u.hobbies || "").split(",").filter(s => s.trim()).map(s => `<span class="tag">${esc(s.trim())}</span>`).join("")}
+          ${hidden ? "<p class='muted'>🔒 Пользователь скрыл свой профиль</p>"
+            : line("Дата рождения", d.birth) + line("Телефон", d.phone) + line("Email", d.email)}
+          <p>${mine ? `<button class="btn" id="edit">✏️ Редактировать</button> <button class="btn" id="out">Выйти</button>`
+            : `<button class="btn" id="msg">Написать сообщение</button>`}</p>
         </div>
       </div>
-      <h3>О себе</h3><p>${about}</p>
+      ${hidden ? "" : `<h3>О себе</h3><p>${esc(u.about || "Пока не заполнено")}</p>`}
     </section>
-    <section class="card"><div class="tabs" id="tabs"></div><div id="tab"></div></section>`;
+    <div id="editor"></div>
+    ${hidden ? "" : `<section class="card"><div class="tabs" id="tabs"></div><div id="tab"></div></section>`}`;
 
-  Object.keys(tabs).forEach((name, i) => {
+  $("side").innerHTML = hidden ? "" : `
+    <div class="card"><h3>🏆 Достижения</h3><p>${esc(rows(d.achievements)[0] || "Пока нет")}</p></div>
+    <div class="card"><h3>Любимые предметы</h3>${subjects.map((s, i) => `<p>${["🥇 1", "🥈 2", "🥉 3"][i]} место: ${esc(s)}</p>`).join("") || "<p class='muted'>Пока не выбраны</p>"}</div>
+    <div class="card"><h3>Фотографии</h3><div class="gallery3">${(u.photos || []).map(s => `<img src="${esc(s)}" alt="">`).join("")}</div>
+      ${(u.photos || []).length ? "" : "<p class='muted'>Фото пока нет</p>"}</div>`;
+
+  if (!hidden) Object.keys(tabs).forEach((name, i) => {
     const b = document.createElement("button");
     b.textContent = name;
     b.onclick = () => {
@@ -79,25 +85,106 @@ function show() {
     $("tabs").appendChild(b);
     if (i === 0) b.click();
   });
-  $("msg").onclick = e => e.target.textContent = "Чат скоро появится";
 
-  $("side").innerHTML = `
-    <div class="card"><h3>Достижения</h3><p>🏆 ${student
-      ? pick(["Призёр школьной олимпиады", "Участник спортивных соревнований", "Победитель конкурса проектов"])
-      : "Благодарность школы за хорошую работу"}</p></div>
-    ${student ? `<div class="card"><h3>Любимые предметы</h3>${
-      ["Информатика", "Физика", "Математика"].map((s, i) => meter(s, 70 + (seed + i * 11) % 29)).join("")}</div>` : ""}
-    <div class="card"><h3>Фотографии</h3><div class="gallery3">${
-      ["school2", "school3", "park1"].map(f => `<img src="about/${f}.jpg" alt="" onerror="this.remove()">`).join("")}</div></div>`;
+  if (!mine) { $("msg").onclick = e => e.target.textContent = "Чат скоро появится"; return; }
+  $("edit").onclick = () => editor(u);
+  $("out").onclick = async () => {
+    try { await api("/logout", {}); } catch {}
+    try { localStorage.removeItem("token"); } catch {}
+    location.href = "index.html";
+  };
 }
-show();
 
-// лента активности, чтобы страница не была пустой
-if (p) $("profile").insertAdjacentHTML("beforeend", `<section class="card"><h3>Недавняя активность</h3>${
-  (p.group === "ученик"
-    ? [["Вчера", "Отметил(а) новость в ленте школы"], ["3 дня назад", "Записался(ась) в библиотеку за новой книгой"], ["Неделю назад", "Участие в школьном мероприятии"]]
-    : [["Вчера", "Обновлено расписание приёма"], ["3 дня назад", "Участие в педсовете"], ["Неделю назад", "Помощь в организации праздника"]])
-  .map(x => line(x[0], x[1])).join("")}</section>`);
+// уменьшаем фото перед отправкой (сервер принимает не больше ~100 КБ)
+function shrink(file, size, square) {
+  return new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      const side = Math.min(img.width, img.height);
+      const sw = square ? side : img.width, sh = square ? side : img.height;
+      const k = Math.min(1, size / Math.max(sw, sh));
+      c.width = sw * k; c.height = sh * k;
+      c.getContext("2d").drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+      let q = 0.85, out = c.toDataURL("image/jpeg", q);
+      while (out.length >= 150000 && q > 0.3) out = c.toDataURL("image/jpeg", q -= 0.1);
+      URL.revokeObjectURL(img.src);
+      ok(out);
+    };
+    img.onerror = fail;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+function editor(u) {
+  if ($("editor").innerHTML) { $("editor").innerHTML = ""; return; }
+  const d = u.data;
+  let avatar = u.avatar || "", photos = [...(u.photos || [])];
+  const input = (n, label, v, max) => `<label>${label}<input name="${n}" value="${esc(v)}" maxlength="${max}"></label>`;
+  const area = (n, label, v) => `<label>${label}<textarea name="${n}" rows="3" maxlength="500">${esc(v)}</textarea></label>`;
+  $("editor").innerHTML = `<form class="card">
+    <label><input type="checkbox" name="open" ${d.hidden ? "" : "checked"}> Показывать мой профиль всем</label>
+    <label>Фото профиля<input type="file" id="ava" accept="image/*"></label>
+    <label>Мои фотографии (до 6)<input type="file" id="add" accept="image/*" multiple></label>
+    <div class="gallery3" id="mine"></div>
+    ${input("info", "Класс", u.info, 40)}${input("hobbies", "Увлечения (через запятую)", u.hobbies, 100)}
+    ${input("birth", "Дата рождения", d.birth, 20)}${input("phone", "Телефон", d.phone, 25)}${input("email", "Email", d.email, 60)}
+    ${area("about", "О себе", u.about)}
+    ${input("teacher", "Классный руководитель", d.teacher, 60)}${input("average", "Средний балл", d.average, 5)}
+    <label>Статус<select name="status">${[["", "Автоматически (в сети / не в сети)"], ["Болеет"], ["Отпуск"], ["Удалённо"]]
+      .map(([v, t]) => `<option value="${v}" ${v === (d.status || "") ? "selected" : ""}>${t || v}</option>`).join("")}</select></label>
+    ${area("grades", "Успеваемость (по строчке: Математика: 5)", d.grades)}
+    ${area("achievements", "Достижения (каждое с новой строки)", d.achievements)}
+    ${input("subject1", "Любимый предмет, 1 место", d.subject1, 40)}${input("subject2", "2 место", d.subject2, 40)}${input("subject3", "3 место", d.subject3, 40)}
+    <button class="btn primary">Сохранить</button> <span role="status" id="msg"></span></form>`;
+  const form = $("editor").firstElementChild;
+
+  const draw = () => {
+    $("mine").innerHTML = photos.map((s, i) => `<button type="button" data-i="${i}" title="Удалить"><img src="${esc(s)}" alt="">✕</button>`).join("");
+  };
+  $("mine").onclick = e => {
+    const b = e.target.closest("button");
+    if (b) { photos.splice(b.dataset.i, 1); draw(); }
+  };
+  draw();
+  const bad = () => $("msg").textContent = "Не получилось открыть фото, выбери JPG или PNG";
+  $("ava").onchange = async e => {
+    if (!e.target.files[0]) return;
+    try { avatar = await shrink(e.target.files[0], 300, true); $("msg").textContent = "Нажми «Сохранить»"; } catch { bad(); }
+  };
+  $("add").onchange = async e => {
+    try {
+      for (const f of [...e.target.files].slice(0, 6 - photos.length)) photos.push(await shrink(f, 800));
+      draw();
+      $("msg").textContent = "Нажми «Сохранить»";
+    } catch { bad(); }
+    e.target.value = "";
+  };
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(form));
+    const { info, hobbies, about, open, ...data } = f;
+    data.hidden = open ? "" : "1";
+    try {
+      await api("/profile", { info, hobbies, about, data, avatar, photos });
+      render(await api("/me"), true);
+    } catch (x) { $("msg").textContent = x.message; }
+  };
+}
+
+const wanted = params.get("n"), id = params.get("id");
+const fail = text => $("profile").innerHTML = `<div class="card">${esc(text)} <a class="btn" href="people.html">Открыть список</a></div>`;
+
+if (wanted) {
+  const p = people.find(x => x.name === wanted);
+  if (p) render({ name: p.name, info: p.info, avatar: p.photo, data: { status: p.status }, ...custom[p.name] });
+  else fail("Такого человека нет.");
+} else if (id) {
+  api("/user?id=" + encodeURIComponent(id)).then(u => render(u)).catch(x => fail(x.message));
+} else {
+  api("/me").then(u => render(u, true)).catch(() => fail("Нажми «Войти», чтобы открыть свой профиль."));
+}
 
 // ===== ПОИСК В ШАПКЕ =====
 function search() {
