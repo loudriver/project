@@ -111,3 +111,6 @@ const colors = { "На месте": "green", "Удалённо": "blue", "Бол
     })
     .catch(() => {});
 })();
+
+// ===== ВХОД И РЕГИСТРАЦИЯ (логика в auth.js) =====
+document.body.appendChild(Object.assign(document.createElement("script"), { src: "auth.js" }));
