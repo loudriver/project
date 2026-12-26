@@ -85,37 +85,61 @@
   if (get()) api("/me").then(d => signedIn(d.name)).catch(x => { if (x.status === 401) set(null); });
 })();
 
-// ===== ЗАРЕГИСТРИРОВАННЫЕ НА СТРАНИЦЕ «НАШИ» =====
+// ===== ЗАРЕГИСТРИРОВАННЫЕ И РОЛИ НА СТРАНИЦЕ «НАШИ» =====
 (function () {
   const grid = document.getElementById("pgrid");
   if (!grid) return;
-  const add = (parent, tag, cls, text) => {
-    const el = document.createElement(tag);
-    el.className = cls;
+  const API = "https://school-auth.loudriver623.workers.dev";
+  const colors = { "Creator": "#f5c542", "Main Admin": "#ff6b6b", "Admin": "#6ea8ff", "Candidate": "#3ddc84" };
+  const icons = { "Creator": "👑", "Main Admin": "⭐", "Admin": "🛡️", "Candidate": "🌱" };
+  let token = "";
+  try { token = localStorage.getItem("token") || ""; } catch {}
+  const headers = { "content-type": "application/json", authorization: "Bearer " + token };
+  const add = (parent, tag, text, css) => {
+    const el = parent.appendChild(document.createElement(tag));
     if (text) el.textContent = text;
-    parent.appendChild(el);
+    if (css) el.style.cssText = css;
     return el;
   };
-  fetch("https://school-auth.loudriver623.workers.dev/users")
-    .then(r => r.ok ? r.json() : [])
-    .then(list => {
-      if (!list.length) return;
-      const section = document.createElement("section");
-      section.style.marginBottom = "24px";
-      add(section, "h2", "", "Зарегистрированные");
-      const wrap = add(section, "div", "");
-      wrap.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px";
-      list.forEach(u => {
-        const c = add(wrap, "div", "card");
-        c.style.cssText = "margin:0;text-align:center";
-        const img = add(c, u.avatar ? "img" : "div", "");
-        img.style.cssText = "width:96px;height:96px;border-radius:50%;object-fit:cover;background:#26335f;margin:0 auto;display:block";
+  const getJSON = path => fetch(API + path, { headers }).then(r => r.ok ? r.json() : null).catch(() => null);
+
+  Promise.all([getJSON("/users"), token ? getJSON("/me") : null]).then(([list, me]) => {
+    if (!list || !list.length) return;
+    const boss = me && me.role === "Creator";
+    const section = document.createElement("section");
+    section.style.marginBottom = "24px";
+    add(section, "h2", "Зарегистрированные");
+    const bar = add(section, "div", "", "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px");
+    const wrap = add(section, "div", "", "display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px");
+
+    function draw(filter) {
+      wrap.textContent = "";
+      list.filter(u => !filter || u.role === filter).forEach(u => {
+        const c = add(wrap, "div", "", "background:#151b2b;border-radius:16px;padding:20px;text-align:center;overflow-wrap:anywhere");
+        const img = add(c, u.avatar ? "img" : "div", "", "width:96px;height:96px;border-radius:50%;object-fit:cover;background:#26335f;margin:0 auto;display:block");
         if (u.avatar) { img.src = u.avatar; img.alt = u.name; }
-        add(c, "h3", "", u.name);
-        if (u.role) add(c, "div", "", "👑 " + u.role).style.cssText = "color:#f5c542;font-weight:700";
-        [u.info, u.hobbies, u.about].forEach(t => { if (t) add(c, "p", "", t).style.overflowWrap = "anywhere"; });
+        add(c, "h3", u.name);
+        if (u.role) add(c, "span", icons[u.role] + " " + u.role, "display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;color:#151b2b;background:" + colors[u.role]);
+        [u.info, u.hobbies, u.about].forEach(t => { if (t) add(c, "p", t); });
+        if (!boss || u.role === "Creator") return;
+        const sel = add(c, "select", "", "display:block;width:100%;margin-top:12px;padding:8px;border-radius:8px;background:#0f1420;color:#e8ecf5");
+        ["", "Main Admin", "Admin", "Candidate"].forEach(r => sel.add(new Option(r || "Без роли", r, false, r === u.role)));
+        sel.onchange = async () => {
+          const res = await fetch(API + "/role", { method: "POST", headers, body: JSON.stringify({ id: u.id, role: sel.value }) }).catch(() => null);
+          if (res && res.ok) u.role = sel.value;
+          else add(c, "p", "Не сохранилось, попробуйте ещё раз");
+          if (res && res.ok) draw(filter);
+        };
       });
-      grid.before(section);
-    })
-    .catch(() => {});
+      if (!wrap.children.length) add(wrap, "p", "С этой ролью пока никого");
+    }
+
+    ["", ...Object.keys(colors)].forEach(r => {
+      const b = add(bar, "button", r || "Все роли");
+      b.className = "btn small";
+      b.onclick = () => draw(r);
+    });
+    draw("");
+    grid.before(section);
+  });
 })();
