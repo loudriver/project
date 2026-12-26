@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мой профиль | Школа №1</title>
+
+  <!-- шрифт для надписи «Свои» -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&display=swap" rel="stylesheet">
+
+  <!-- все стили сайта -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="account.css">
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo">Свои</div>
+      <div class="logo-sub">г. Пушкино, Московская область</div>
+    </div>
+    <nav>
+      <a href="index.html">Главная</a>
+      <a href="people.html">Наши</a>
+      <a href="about.html">О школе</a>
+      <a href="#">Чат</a>
+      <a href="news.html">Новости</a>
+    </nav>
+    <div class="header-right">
+      <button class="search-btn" id="search-btn" aria-label="Поиск">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </button>
+      <button class="login">Войти</button>
+    </div>
+
+    <!-- панель поиска (открывается по клику на лупу) -->
+    <div class="search-panel" id="search-panel">
+      <input id="search-input" type="text" placeholder="Поиск по людям..." autocomplete="off">
+      <div class="search-results" id="search-results"></div>
+    </div>
+  </header>
+
+  <main class="me" id="me"><div class="card">Загрузка…</div></main>
+  <script src="data.js"></script>
+  <script src="account.js"></script>
+</body>
+</html>

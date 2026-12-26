@@ -52,7 +52,7 @@
   let user = null;
   function signedIn(name) {
     user = name;
-    btn.textContent = name.split(" ")[0] + " · Выйти";
+    btn.textContent = "Профиль";
     if (new URLSearchParams(location.search).get("p") === "diary") {
       const p = document.querySelector("#page p");
       if (p) p.textContent = name + ", вы вошли. Оценок пока нет.";
@@ -61,9 +61,7 @@
 
   btn.addEventListener("click", async () => {
     if (!user) { mode(); box.showModal(); return; }
-    try { await api("/logout", {}); } catch {}
-    set(null);
-    location.reload();
+    location.href = "account.html";
   });
   box.querySelector("#swap").onclick = () => { reg = !reg; mode(); };
   box.querySelector("#close").onclick = () => box.close();
