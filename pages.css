@@ -1,0 +1,9 @@
+.page { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+.banner { min-height: 220px; border-radius: 16px; display: flex; flex-direction: column; justify-content: flex-end; padding: 24px; margin-bottom: 24px;
+  background: linear-gradient(90deg, rgba(15,20,32,.9), rgba(15,20,32,.25)), url("library.png") center / cover #26335f; }
+.banner h1, .page h1 { margin: 0 0 8px; }
+.page .card { margin: 0 0 24px; }
+.page select { background: #0f1420; color: #e8ecf5; border: 1px solid #2c3658; border-radius: 10px; padding: 10px 14px; font-size: 16px; margin: 0 8px 16px 0; }
+.item { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #222a3d; }
+.item span:last-child { color: #8d99b5; text-align: right; }
+.new { border-left: 4px solid #f5c542; margin-bottom: 24px; }

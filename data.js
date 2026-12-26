@@ -65,3 +65,33 @@ const people = [
 
 // Цвет точки для каждого статуса (не менять названия слева, иначе пропадёт точка)
 const colors = { "На месте": "green", "Удалённо": "blue", "Болеет": "red", "Отпуск": "yellow", "Выходной": "gray" };
+
+// ===== КЛИК ПО ЧЕЛОВЕКУ ОТКРЫВАЕТ ПРОФИЛЬ =====
+(function () {
+  const url = name => "profile.html?n=" + encodeURIComponent(name.trim());
+  const style = document.createElement("style");
+  style.textContent = ".row, .pcard { cursor: pointer; }";
+  document.head.appendChild(style);
+  document.addEventListener("click", e => {
+    const item = e.target.closest(".row, .pcard");
+    if (item) {
+      const el = item.querySelector(".name, .pname");
+      if (el) location.href = url(el.textContent);
+      return;
+    }
+    const link = e.target.closest(".random a");
+    if (link) {
+      e.preventDefault();
+      location.href = url(document.getElementById("rnd-name").textContent);
+    }
+  }, true);
+})();
+
+// ===== ПОЛЕЗНЫЕ ССЫЛКИ =====
+(function () {
+  const ids = { "Электронный дневник": "diary", "Расписание уроков": "lessons", "Библиотека": "library", "Расписание столовой": "food", "Олимпиады": "olymp" };
+  document.querySelectorAll(".links a").forEach(a => {
+    const id = ids[a.querySelector(".link-text").textContent.trim()];
+    if (id) a.href = id === "library" ? "library.html" : "pages.html?p=" + id;
+  });
+})();

@@ -1,0 +1,18 @@
+.stats div { padding: 8px 0; color: #8d99b5; } .stats b { font-size: 34px; color: #e8ecf5; margin-right: 10px; }
+.layout > div.col-center { min-width: 0; gap: 16px; }
+.col-center .card { margin: 0; }
+.banner { min-height: 220px; border-radius: 16px; padding: 24px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;
+  background: linear-gradient(90deg, rgba(15,20,32,.85), rgba(15,20,32,.3)), url("library.png") center / cover #26335f; }
+.banner h1 { font-size: 52px; margin: 0 0 8px; }
+.hours { background: rgba(21,27,43,.9); border-radius: 12px; padding: 14px 18px; }
+#q { width: 100%; box-sizing: border-box; background: #151b2b; color: #e8ecf5; border: 1px solid #2c3658; border-radius: 999px; padding: 14px 20px; font-size: 16px; }
+.cats button, .arrow { background: #151b2b; color: #e8ecf5; border: 1px solid #2c3658; border-radius: 999px; padding: 10px 18px; margin: 0 8px 8px 0; cursor: pointer; }
+.cats button.on { background: #4f6fb5; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.head h2 { margin: 0; flex: 1; }
+.books { display: flex; gap: 14px; overflow-x: auto; scroll-behavior: smooth; }
+.books.all { flex-wrap: wrap; }
+.book { flex: 0 0 150px; background: #151b2b; border-radius: 14px; padding: 12px; }
+.cover { height: 180px; border-radius: 6px; border-left: 6px solid rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; font: 700 17px Georgia, serif; margin-bottom: 10px; }
+.book span, .muted { color: #8d99b5; font-size: 14px; display: block; margin-top: 4px; }
+.news-pic { height: 110px; border-radius: 10px; background: url("library.png") center / cover #26335f; margin-bottom: 10px; }
