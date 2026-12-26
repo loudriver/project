@@ -95,3 +95,19 @@ const colors = { "На месте": "green", "Удалённо": "blue", "Бол
     if (id) a.href = id === "library" ? "library.html" : "pages.html?p=" + id;
   });
 })();
+
+// ===== ОБЪЯВЛЕНИЕ НА ГЛАВНОЙ (включается ботом: /warn и /unwarn) =====
+(function () {
+  if (!document.getElementById("news-list")) return; // только главная
+  fetch("notice.json?t=" + Date.now())
+    .then(r => r.ok ? r.json() : null)
+    .then(n => {
+      if (!n || !n.text) return;
+      const box = document.createElement("div");
+      box.setAttribute("role", "status");
+      box.textContent = "⚠️ " + n.text;
+      box.style.cssText = "margin:16px 32px 0;padding:10px 16px;border-radius:10px;background:#f5c542;color:#151b2b;font-weight:700;font-size:15px;text-align:center;position:relative;z-index:1";
+      document.querySelector(".layout").before(box);
+    })
+    .catch(() => {});
+})();
