@@ -84,3 +84,38 @@
 
   if (get()) api("/me").then(d => signedIn(d.name)).catch(x => { if (x.status === 401) set(null); });
 })();
+
+// ===== ЗАРЕГИСТРИРОВАННЫЕ НА СТРАНИЦЕ «НАШИ» =====
+(function () {
+  const grid = document.getElementById("pgrid");
+  if (!grid) return;
+  const add = (parent, tag, cls, text) => {
+    const el = document.createElement(tag);
+    el.className = cls;
+    if (text) el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  };
+  fetch("https://school-auth.loudriver623.workers.dev/users")
+    .then(r => r.ok ? r.json() : [])
+    .then(list => {
+      if (!list.length) return;
+      const section = document.createElement("section");
+      section.style.marginBottom = "24px";
+      add(section, "h2", "", "Зарегистрированные");
+      const wrap = add(section, "div", "");
+      wrap.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px";
+      list.forEach(u => {
+        const c = add(wrap, "div", "card");
+        c.style.cssText = "margin:0;text-align:center";
+        const img = add(c, u.avatar ? "img" : "div", "");
+        img.style.cssText = "width:96px;height:96px;border-radius:50%;object-fit:cover;background:#26335f;margin:0 auto;display:block";
+        if (u.avatar) { img.src = u.avatar; img.alt = u.name; }
+        add(c, "h3", "", u.name);
+        if (u.role) add(c, "div", "", "👑 " + u.role).style.cssText = "color:#f5c542;font-weight:700";
+        [u.info, u.hobbies, u.about].forEach(t => { if (t) add(c, "p", "", t).style.overflowWrap = "anywhere"; });
+      });
+      grid.before(section);
+    })
+    .catch(() => {});
+})();

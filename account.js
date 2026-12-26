@@ -33,8 +33,10 @@
 
   function show(u) {
     me.innerHTML = `
-      <div class="card"><img class="ava" alt="Моё фото"><h1></h1><div class="role" hidden></div></div>
-      <form class="card">
+      <div class="card"><img class="ava" alt="Моё фото"><h1></h1><div class="role" hidden></div>
+        <div id="view"></div>
+        <button type="button" class="btn primary" id="edit">✏️ Редактировать профиль</button></div>
+      <form class="card" hidden>
         <label>Моё фото<input type="file" accept="image/*"></label>
         <label>Имя<input name="name" maxlength="40" required></label>
         <label>Класс или должность<input name="info" maxlength="40"></label>
@@ -42,15 +44,24 @@
         <label>О себе<textarea name="about" rows="4" maxlength="500"></textarea></label>
         <button class="btn primary">Сохранить</button>
         <p role="status"></p>
-        <button type="button" class="btn" id="out">Выйти из аккаунта</button>
-      </form>`;
+      </form>
+      <button type="button" class="btn" id="out">Выйти из аккаунта</button>`;
     const form = me.querySelector("form"), ava = me.querySelector(".ava"), status = me.querySelector("[role=status]");
     let avatar = u.avatar;
     const title = () => {
       me.querySelector("h1").textContent = u.name;
-      if (avatar) ava.src = avatar; else ava.removeAttribute("src");
+      if (u.avatar) ava.src = u.avatar; else ava.removeAttribute("src");
+      const view = me.querySelector("#view");
+      view.textContent = "";
+      [["Класс или должность", u.info], ["Увлечения", u.hobbies], ["О себе", u.about]].forEach(([k, v]) => {
+        const h = document.createElement("h3"), p = document.createElement("p");
+        h.textContent = k;
+        p.textContent = v || "Пока не заполнено";
+        view.append(h, p);
+      });
     };
     title();
+    me.querySelector("#edit").onclick = () => { form.hidden = !form.hidden; };
     if (u.role) {
       const r = me.querySelector(".role");
       r.textContent = "👑 " + u.role;
@@ -71,8 +82,9 @@
       const data = { ...Object.fromEntries(new FormData(form)), avatar };
       try {
         await api("/profile", data);
-        u.name = data.name.trim();
+        Object.assign(u, data, { name: data.name.trim() });
         title();
+        form.hidden = true;
         status.textContent = "Сохранено ✓";
       } catch (x) { status.textContent = x.message; }
     };
