@@ -53,6 +53,17 @@
   function signedIn(name) {
     user = name;
     btn.textContent = "Профиль";
+    if (!btn.parentElement.querySelector(".logout")) {
+      const out = document.createElement("button");
+      out.className = "login logout";
+      out.textContent = "Выйти";
+      out.onclick = async () => {
+        try { await api("/logout", {}); } catch {}
+        set(null);
+        location.href = "index.html";
+      };
+      btn.after(out);
+    }
     if (new URLSearchParams(location.search).get("p") === "diary") {
       const p = document.querySelector("#page p");
       if (p) p.textContent = name + ", вы вошли. Оценок пока нет.";
@@ -105,7 +116,6 @@
 
   Promise.all([getJSON("/users"), token ? getJSON("/me") : null]).then(([list, me]) => {
     if (!list || !list.length) return;
-    const boss = me && me.role === "Creator";
     const section = document.createElement("section");
     section.style.marginBottom = "24px";
     add(section, "h2", "Зарегистрированные");
@@ -123,15 +133,6 @@
         c.onclick = e => { if (!e.target.closest("select")) location.href = "profile.html?id=" + u.id; };
         if (u.role) add(c, "span", icons[u.role] + " " + u.role, "display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;color:#151b2b;background:" + colors[u.role]);
         [u.info, u.hobbies, u.about].forEach(t => { if (t) add(c, "p", t); });
-        if (!boss || u.role === "Creator") return;
-        const sel = add(c, "select", "", "display:block;width:100%;margin-top:12px;padding:8px;border-radius:8px;background:#0f1420;color:#e8ecf5");
-        ["", "Main Admin", "Admin", "Candidate"].forEach(r => sel.add(new Option(r || "Без роли", r, false, r === u.role)));
-        sel.onchange = async () => {
-          const res = await fetch(API + "/role", { method: "POST", headers, body: JSON.stringify({ id: u.id, role: sel.value }) }).catch(() => null);
-          if (res && res.ok) u.role = sel.value;
-          else add(c, "p", "Не сохранилось, попробуйте ещё раз");
-          if (res && res.ok) draw(filter);
-        };
       });
       if (!wrap.children.length) add(wrap, "p", "С этой ролью пока никого");
     }
@@ -145,3 +146,54 @@
     grid.before(section);
   });
 })();
+
+// ===== ОПРОС: один голос с одного аккаунта =====
+{
+  const card = document.querySelector(".card.poll");
+  if (card) {
+    const API = "https://school-auth.loudriver623.workers.dev";
+    const options = ["😄 Друзья и общение", "📚 Интересные уроки", "🎉 Праздники и мероприятия", "⚽ Спорт и перемены"];
+    card.querySelector(".q").textContent = "Что в школе самое лучшее?";
+    const button = card.querySelector("#vote"), out = card.querySelector("#poll-result");
+    card.querySelectorAll("label").forEach(l => l.remove());
+    options.forEach(text => {
+      const label = document.createElement("label"), radio = document.createElement("input");
+      radio.type = "radio"; radio.name = "poll";
+      label.append(radio, " " + text);
+      button.before(label);
+    });
+    // без входа голосовать нельзя; кто уже голосовал, видит это сразу
+    let saved = "";
+    try { saved = localStorage.getItem("token") || ""; } catch {}
+    if (!saved) {
+      button.disabled = true;
+      out.textContent = "Войдите в аккаунт, чтобы проголосовать";
+    } else {
+      fetch(API + "/poll", { headers: { authorization: "Bearer " + saved } }).then(r => r.json()).then(d => {
+        if (d.mine === null) return;
+        button.disabled = true;
+        out.textContent = "Вы уже проголосовали";
+      }).catch(() => {});
+    }
+    // перехватываем клик раньше старого кода «Голос учтён»
+    document.addEventListener("click", async e => {
+      if (e.target !== button) return;
+      e.stopPropagation();
+      const choice = [...card.querySelectorAll("input[name=poll]")].findIndex(r => r.checked);
+      if (choice < 0) return out.textContent = "Выберите вариант";
+      let token = "";
+      try { token = localStorage.getItem("token") || ""; } catch {}
+      if (!token) return out.textContent = "Войдите в аккаунт, чтобы проголосовать";
+      button.disabled = true;
+      try {
+        const r = await fetch(API + "/vote", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify({ choice }) });
+        const d = await r.json();
+        out.textContent = r.ok ? "Спасибо! Голос учтён ✓" : d.error;
+        button.disabled = r.ok || r.status === 409;
+      } catch {
+        out.textContent = "Нет связи, попробуйте ещё раз";
+        button.disabled = false;
+      }
+    }, true);
+  }
+}

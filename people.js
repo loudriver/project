@@ -71,6 +71,10 @@ function cardHTML(p) {
 }
 
 function renderPeople() {
+  // должности видны только для учителей и сотрудников
+  const staff = fGroup.value !== "" && fGroup.value !== "ученик";
+  fPosition.style.display = staff ? "" : "none";
+  if (!staff) fPosition.value = "";
   const q = qInput.value.trim().toLowerCase();
   const found = people.filter(p =>
     (!q || (p.name + " " + p.info).toLowerCase().includes(q)) &&

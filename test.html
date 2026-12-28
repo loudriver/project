@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кто ты из учеников? | Школа №1</title>
+
+  <!-- шрифт для надписи «Свои» -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&display=swap" rel="stylesheet">
+
+  <!-- все стили сайта -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">Свои</div>
+      <div class="logo-sub">г. Пушкино, Московская область</div>
+    </div>
+    <nav>
+      <a href="index.html">Главная</a>
+      <a href="people.html">Наши</a>
+      <a href="about.html">О школе</a>
+      <a href="#">Чат</a>
+      <a href="news.html">Новости</a>
+    </nav>
+    <div class="header-right">
+      <button class="login">Войти</button>
+    </div>
+  </header>
+<style>
+  .doodles { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .doodles span { position: absolute; opacity: .16; animation: float 9s ease-in-out infinite alternate; }
+  @keyframes float { to { transform: translateY(-30px) rotate(18deg); } }
+  @media (prefers-reduced-motion: reduce) { .doodles span { animation: none; } }
+  .quiz { max-width: 620px; margin: 40px auto; padding: 28px; border-radius: 20px; background: #171e30ee; border: 1px solid #2c3658; color: #e8ecf5; text-align: center; }
+  .bar { height: 8px; border-radius: 8px; background: #2c3658; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #6ea8ff; transition: width .3s; }
+  .quiz button { display: block; width: 100%; margin-top: 12px; padding: 14px; border-radius: 12px; border: 1px solid #2c3658; background: #0f1420; color: inherit; font-size: 16px; cursor: pointer; }
+  .quiz button:hover, .quiz button:focus-visible { border-color: #6ea8ff; }
+  .big { font-size: 80px; }
+  @media (max-width: 700px) { .quiz { margin: 20px 14px; padding: 20px; } }
+</style>
+<div class="doodles" id="doodles" aria-hidden="true"></div>
+<main class="quiz" id="quiz"></main>
+<script src="data.js"></script>
+<script>
+(() => {
+  // 10 результатов, номера от 0 до 9
+  const results = [
+    ["🤓", "Отличник", "Домашка сделана ещё вчера, а конспекты у тебя списывает весь класс."],
+    ["⚽", "Спортсмен", "Физра для тебя главный урок, а на перемене ты уже с мячом."],
+    ["🎨", "Художник", "Поля тетради изрисованы, и это уже почти выставка."],
+    ["🎮", "Геймер", "Ты досиживаешь уроки, а в голове уже вечерняя катка."],
+    ["😂", "Душа компании", "Без тебя на перемене скучно, а шутки расходятся по всей школе."],
+    ["😴", "Соня", "Первый урок для тебя всё ещё ночь."],
+    ["💻", "Айтишник", "Проектор не работает? Зовут тебя."],
+    ["🎤", "Звезда сцены", "Концерты, праздники, микрофон: это всё твоё."],
+    ["📋", "Активист", "Ты всё организуешь и знаешь, кто что сдаёт."],
+    ["🥐", "Гурман", "Расписание столовой ты знаешь лучше расписания уроков."]
+  ];
+  // вопрос, потом ответы: [номер результата, текст]
+  const questions = [
+    ["🔔 Прозвенел звонок на перемену. Ты…", [0,"📖 Повторяю параграф"], [1,"🏃 Бегу в спортзал"], [2,"✏️ Рисую"], [3,"📱 Достаю игру"], [4,"🗣️ Иду болтать"]],
+    ["😬 Завтра контрольная", [5,"😴 Сначала посплю"], [6,"🤖 Напишу программу для повторения"], [7,"🎭 Расскажу тему так, что поверят"], [8,"🗂️ Соберу всех готовиться"], [9,"🍪 Без перекуса не учится"]],
+    ["📍 Любимое место в школе", [0,"📚 Библиотека"], [1,"🏟️ Стадион"], [2,"🖼️ Кабинет ИЗО"], [3,"🪑 Последняя парта"], [4,"😆 Там, где все мои"]],
+    ["🎒 Что в рюкзаке?", [5,"🛌 Худи вместо подушки"], [6,"🔌 Флешка и провода"], [7,"🎧 Наушники с минусовками"], [8,"📝 Список дел"], [9,"🥪 Бутерброды"]],
+    ["🎉 Школьный праздник. Твоя роль?", [0,"🧠 Веду викторину"], [1,"🥇 Бегу эстафету"], [2,"🎈 Оформляю зал"], [3,"🕹️ Сижу в телефоне"], [4,"🤣 Смешу всех"]],
+    ["📅 Идеальные выходные", [5,"🛏️ Спать до обеда"], [6,"⌨️ Собирать свой проект"], [7,"🎶 Репетиция"], [8,"🤝 Волонтёрство"], [9,"🍕 Готовить или есть"]],
+    ["💬 Что пишешь в чат класса?", [0,"✅ Ответы на домашку"], [1,"🏆 Кто на футбол?"], [2,"🖌️ Свои мемы-рисунки"], [3,"👾 Кто в катку?"], [4,"😂 Двадцать стикеров"]],
+    ["🦸 Твоя суперсила", [5,"💤 Засыпать где угодно"], [6,"🛠️ Чинить любую технику"], [7,"✨ Не бояться сцены"], [8,"⏰ Всё успевать"], [9,"👃 Угадывать меню по запаху"]]
+  ];
+  const box = document.getElementById("quiz");
+  let step = 0, score = Array(10).fill(0);
+
+  function show() {
+    box.innerHTML = "";
+    const add = (tag, text, cls) => {
+      const el = document.createElement(tag);
+      el.textContent = text || "";
+      if (cls) el.className = cls;
+      box.appendChild(el);
+      return el;
+    };
+    if (step === questions.length) {
+      const best = Math.max(...score);
+      const top = results.filter((r, i) => score[i] === best); // при ничьей выбираем случайно
+      const [icon, title, text] = top[Math.floor(Math.random() * top.length)];
+      add("div", icon, "big"); add("h1", "Ты " + title.toLowerCase()); add("p", text);
+      const note = add("p", "Сохраняю в профиль…");
+      fetch(API + "/result", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify({ result: results.findIndex(r => r[1] === title) }) })
+        .then(r => note.textContent = r.ok ? "Результат сохранён в профиле ✓" : "Не получилось сохранить, войдите заново")
+        .catch(() => note.textContent = "Нет связи, результат не сохранён");
+      add("button", "Пройти ещё раз").onclick = () => { step = 0; score = Array(10).fill(0); show(); };
+      return;
+    }
+    const [question, ...answers] = questions[step];
+    add("div", "", "bar").innerHTML = `<i style="width:${step / questions.length * 100}%"></i>`;
+    add("p", `Вопрос ${step + 1} из ${questions.length}`);
+    add("h2", question);
+    answers.map(([type, text]) => ({ text, type })).sort(() => Math.random() - 0.5)
+      .forEach(a => add("button", a.text).onclick = () => { score[a.type]++; step++; show(); });
+  }
+  // тест открыт только тем, кто вошёл
+  const API = "https://school-auth.loudriver623.workers.dev";
+  let token = "";
+  try { token = localStorage.getItem("token") || ""; } catch {}
+  function locked() {
+    box.innerHTML = `<div class="big">🔒</div><h2>Войдите, чтобы пройти тест</h2><p>Результат сохранится в вашем профиле.</p><button>Войти</button>`;
+    box.querySelector("button").onclick = e => { e.stopPropagation(); document.querySelector(".login").click(); };
+  }
+  if (!token) locked();
+  else {
+    box.textContent = "Загрузка…";
+    fetch(API + "/me", { headers: { authorization: "Bearer " + token } })
+      .then(r => r.status === 401 ? locked() : show())
+      .catch(() => box.textContent = "Нет связи, обновите страницу");
+  }
+
+  // рисунки на фоне
+  const icons = ["📚", "✏️", "🎒", "⚽", "🎨", "🎮", "📐", "🍎", "🎧", "🥐"];
+  for (let i = 0; i < 24; i++) {
+    const el = document.createElement("span");
+    el.textContent = icons[i % icons.length];
+    el.style.cssText = `left:${(i % 6) * 17 + Math.random() * 8}%;top:${Math.floor(i / 6) * 25 + Math.random() * 12}%;font-size:${32 + Math.random() * 40}px;animation-delay:-${Math.random() * 9}s`;
+    document.getElementById("doodles").appendChild(el);
+  }
+})();
+</script>
+</body>
+</html>

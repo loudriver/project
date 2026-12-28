@@ -52,15 +52,16 @@ function render(u, mine) {
     <section class="card">
       <div class="pf-top">
         <div class="pf-photo">${esc(u.name.split(" ").map(w => w[0]).join("").slice(0, 2))}
-          ${u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : ""}${badge}</div>
+          ${u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : ""}${hidden ? "" : badge}</div>
         <div class="pf-main">
           <h1>${esc(u.name)}</h1>
           <div class="muted">${esc(u.info)}</div>
           ${u.role ? `<span class="tag role">${esc(u.role)}</span>` : ""}
           ${(u.hobbies || "").split(",").filter(s => s.trim()).map(s => `<span class="tag">${esc(s.trim())}</span>`).join("")}
           ${hidden ? "<p class='muted'>🔒 Пользователь скрыл свой профиль</p>"
-            : line("Дата рождения", d.birth) + line("Телефон", d.phone) + line("Email", d.email)}
-          <p>${mine ? `<button class="btn" id="edit">✏️ Редактировать</button> <button class="btn" id="out">Выйти</button>`
+            : line("Дата рождения", d.birth) + line("Телефон", d.phone) + line("Email", d.email)
+              + (u.tg_user ? `<div class="pf-line"><span>Telegram</span><span><a href="https://t.me/${esc(u.tg_user)}" target="_blank" rel="noopener">@${esc(u.tg_user)}</a>${mine && d.hidetg ? " (скрыт от других)" : ""}</span></div>` : "")}
+          <p>${mine ? `<button class="btn" id="edit">✏️ Редактировать</button> <button class="btn" id="out">Выйти</button> <button class="btn" id="tg">${u.linked ? "Telegram привязан ✓" : "Привязать Telegram"}</button>`
             : `<button class="btn" id="msg">Написать сообщение</button>`}</p>
         </div>
       </div>
@@ -72,6 +73,8 @@ function render(u, mine) {
   $("side").innerHTML = hidden ? "" : `
     <div class="card"><h3>🏆 Достижения</h3><p>${esc(rows(d.achievements)[0] || "Пока нет")}</p></div>
     <div class="card"><h3>Любимые предметы</h3>${subjects.map((s, i) => `<p>${["🥇 1", "🥈 2", "🥉 3"][i]} место: ${esc(s)}</p>`).join("") || "<p class='muted'>Пока не выбраны</p>"}</div>
+    ${u.id ? `<div class="card"><h3>Этот ученик: ${["🤓 Отличник", "⚽ Спортсмен", "🎨 Художник", "🎮 Геймер", "😂 Душа компании", "😴 Соня", "💻 Айтишник", "🎤 Звезда сцены", "📋 Активист", "🥐 Гурман"][u.test] || "ещё не проходил тест"}</h3>
+      ${mine ? `<a class="btn" href="test.html">Пройти тест</a>` : ""}</div>` : ""}
     <div class="card"><h3>Фотографии</h3><div class="gallery3">${(u.photos || []).map(s => `<img src="${esc(s)}" alt="">`).join("")}</div>
       ${(u.photos || []).length ? "" : "<p class='muted'>Фото пока нет</p>"}</div>`;
 
@@ -88,6 +91,13 @@ function render(u, mine) {
 
   if (!mine) { $("msg").onclick = e => e.target.textContent = "Чат скоро появится"; return; }
   $("edit").onclick = () => editor(u);
+  $("tg").onclick = async () => {
+    try {
+      const { code } = await api("/tg-code", {});
+      popup(`<h3>Привязка Telegram</h3><p>Отправь нашему боту это сообщение (код работает 10 минут):</p>
+        <p style="font:20px monospace;user-select:all">/link ${esc(code)}</p><p class="muted">Закрыть: клик мимо окна или Esc</p>`);
+    } catch (x) { popup(`<p>${esc(x.message)}</p>`); }
+  };
   $("out").onclick = async () => {
     try { await api("/logout", {}); } catch {}
     try { localStorage.removeItem("token"); } catch {}
@@ -109,6 +119,8 @@ function shrink(file, size, square) {
       let q = 0.85, out = c.toDataURL("image/jpeg", q);
       while (out.length >= 150000 && q > 0.3) out = c.toDataURL("image/jpeg", q -= 0.1);
       URL.revokeObjectURL(img.src);
+      // если всё ещё тяжёлое, уменьшаем размер и пробуем снова
+      if (out.length >= 150000) return shrink(file, size * 0.8, square).then(ok, fail);
       ok(out);
     };
     img.onerror = fail;
@@ -124,6 +136,7 @@ function editor(u) {
   const area = (n, label, v) => `<label>${label}<textarea name="${n}" rows="3" maxlength="500">${esc(v)}</textarea></label>`;
   $("editor").innerHTML = `<form class="card">
     <label><input type="checkbox" name="open" ${d.hidden ? "" : "checked"}> Показывать мой профиль всем</label>
+    <label><input type="checkbox" name="showtg" ${d.hidetg ? "" : "checked"}> Показывать мой Telegram в профиле</label>
     <label>Фото профиля<input type="file" id="ava" accept="image/*"></label>
     <label>Мои фотографии (до 6)<input type="file" id="add" accept="image/*" multiple></label>
     <div class="gallery3" id="mine"></div>
@@ -136,7 +149,7 @@ function editor(u) {
     ${area("grades", "Успеваемость (по строчке: Математика: 5)", d.grades)}
     ${area("achievements", "Достижения (каждое с новой строки)", d.achievements)}
     ${input("subject1", "Любимый предмет, 1 место", d.subject1, 40)}${input("subject2", "2 место", d.subject2, 40)}${input("subject3", "3 место", d.subject3, 40)}
-    <button class="btn primary">Сохранить</button> <span role="status" id="msg"></span></form>`;
+    <button class="btn primary">Сохранить</button> <button type="button" class="btn" id="close-edit">Закрыть</button> <span role="status" id="msg"></span></form>`;
   const form = $("editor").firstElementChild;
 
   const draw = () => {
@@ -164,7 +177,8 @@ function editor(u) {
   form.onsubmit = async e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form));
-    const { info, hobbies, about, open, ...data } = f;
+    const { info, hobbies, about, open, showtg, ...data } = f;
+    data.hidetg = showtg ? "" : "1";
     data.hidden = open ? "" : "1";
     try {
       await api("/profile", { info, hobbies, about, data, avatar, photos });
@@ -199,3 +213,45 @@ $("search-input").oninput = search;
 $("search-panel").onclick = e => e.stopPropagation();
 document.addEventListener("click", () => $("search-panel").classList.remove("open"));
 $("vote").onclick = () => $("poll-result").textContent = "Спасибо! Голос учтён ✓";
+
+// ===== ОКНА: вопрос перед выходом из редактора и просмотр фото =====
+function popup(html) {
+  const box = document.createElement("dialog");
+  box.className = "popup";
+  box.innerHTML = html;
+  box.onclose = () => box.remove();
+  box.onclick = e => { e.stopPropagation(); if (e.target === box) box.close(); };
+  document.body.appendChild(box);
+  box.showModal();
+  return box;
+}
+const editing = () => $("editor")?.firstElementChild;
+
+document.addEventListener("click", e => {
+  const target = e.target.closest("a[href], #edit, #close-edit, #out, .login");
+  if (!target || !editing()) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const box = popup(`<h3>Вы сохранили изменения?</h3><button class="btn" id="yes">Да, выйти</button> <button class="btn" id="no">Нет, остаться</button>`);
+  box.querySelector("#no").onclick = () => box.close();
+  box.querySelector("#yes").onclick = () => {
+    box.close();
+    $("editor").innerHTML = "";
+    if (target.id !== "edit" && target.id !== "close-edit") target.click();
+  };
+}, true);
+// закрытие вкладки: тут браузер показывает только свой стандартный вопрос
+window.addEventListener("beforeunload", e => { if (editing()) { e.preventDefault(); e.returnValue = ""; } });
+
+document.addEventListener("click", e => {
+  if (!e.target.matches(".gallery3 img") || e.target.closest("#mine")) return;
+  const list = [...e.target.parentElement.querySelectorAll("img")].map(i => i.src);
+  let i = list.indexOf(e.target.src);
+  const box = popup(`<img alt=""><div><button class="btn" id="prev">‹</button> <button class="btn" id="shut">Закрыть</button> <button class="btn" id="next">›</button></div>`);
+  const show = step => { i = (i + step + list.length) % list.length; box.querySelector("img").src = list[i]; };
+  box.querySelector("#prev").onclick = () => show(-1);
+  box.querySelector("#next").onclick = () => show(1);
+  box.querySelector("#shut").onclick = () => box.close();
+  box.onkeydown = k => { if (k.key === "ArrowLeft") show(-1); if (k.key === "ArrowRight") show(1); };
+  show(0);
+});

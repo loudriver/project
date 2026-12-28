@@ -91,7 +91,7 @@
       <section class="hero">
         <h1>Школа №1</h1>
         <p class="hero-sub">Знания. Развитие. Будущее.</p>
-        <a class="btn" href="#">Узнать больше →</a>
+        <a class="btn" href="about.html">Узнать больше →</a>
       </section>
 
       <!-- ряд: «Наши люди» (уже) + квиз -->
@@ -110,7 +110,7 @@
           <div class="card quiz">
             <h3>Квиз: какой ты ученик?</h3>
             <p>Узнай, какой ты ученик нашей школы!</p>
-            <a class="btn primary" href="#">Пройти тест →</a>
+            <a class="btn primary" href="test.html">Пройти тест →</a>
 
             <!-- рисунок: блокнот и ручка -->
             <svg class="quiz-art" viewBox="0 0 140 130" xmlns="http://www.w3.org/2000/svg">
@@ -163,7 +163,7 @@
           <div class="random-label">Случайный ученик</div>
           <div class="random-name" id="rnd-name"></div>
           <div class="random-info" id="rnd-info"></div>
-          <a class="btn small" href="#">Посмотреть профиль →</a>
+          <a class="btn small" href="profile.html" onclick="this.href='profile.html?n='+encodeURIComponent(document.getElementById('rnd-name').textContent)">Посмотреть профиль →</a>
         </div>
       </div>
 
